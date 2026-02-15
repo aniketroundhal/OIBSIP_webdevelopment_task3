@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aniket's Smart To-Do App</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #1e3c72, #2a5298);
+    display: flex;
+    justify-content: center;
+    padding: 40px 10px;
+    min-height: 100vh;
+}
+
+.container {
+    background: #ffffff;
+    width: 100%;
+    max-width: 800px;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+}
+
+h1 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #1e3c72;
+}
+
+.input-section {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+input[type="text"], input[type="datetime-local"] {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    flex: 1;
+}
+
+button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.add-btn {
+    background: #2a5298;
+    color: white;
+}
+
+.add-btn:hover {
+    background: #1e3c72;
+}
+
+.section-title {
+    margin-top: 20px;
+    margin-bottom: 10px;
+    color: #2a5298;
+    border-bottom: 2px solid #2a5298;
+    padding-bottom: 5px;
+}
+
+.task {
+    background: #f4f7fb;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.task.completed {
+    background: #d4edda;
+    text-decoration: line-through;
+}
+
+.task-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.task-time {
+    font-size: 12px;
+    color: #666;
+}
+
+.task-buttons button {
+    margin-left: 5px;
+}
+
+.edit-btn {
+    background: #ffc107;
+}
+
+.delete-btn {
+    background: #dc3545;
+    color: white;
+}
+
+.complete-btn {
+    background: #28a745;
+    color: white;
+}
+
+footer {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+    color: #555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>📝 Aniket's Smart To-Do App</h1>
+
+    <div class="input-section">
+        <input type="text" id="taskInput" placeholder="Enter your task">
+        <input type="datetime-local" id="taskTime">
+        <button class="add-btn" onclick="addTask()">Add Task</button>
+    </div>
+
+    <h3 class="section-title">Pending Tasks</h3>
+    <div id="pendingTasks"></div>
+
+    <h3 class="section-title">Completed Tasks</h3>
+    <div id="completedTasks"></div>
+
+    <footer>
+        Built with ❤️ by Aniket
+    </footer>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask() {
+    const text = document.getElementById("taskInput").value;
+    const time = document.getElementById("taskTime").value;
+
+    if (text === "") {
+        alert("Please enter a task!");
+        return;
+    }
+
+    const task = {
+        id: Date.now(),
+        text: text,
+        time: time,
+        completed: false
+    };
+
+    tasks.push(task);
+    saveTasks();
+    renderTasks();
+
+    document.getElementById("taskInput").value = "";
+    document.getElementById("taskTime").value = "";
+}
+
+function toggleComplete(id) {
+    tasks = tasks.map(task =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+    );
+    saveTasks();
+    renderTasks();
+}
+
+function deleteTask(id) {
+    tasks = tasks.filter(task => task.id !== id);
+    saveTasks();
+    renderTasks();
+}
+
+function editTask(id) {
+    const newText = prompt("Edit your task:");
+    if (newText) {
+        tasks = tasks.map(task =>
+            task.id === id ? { ...task, text: newText } : task
+        );
+        saveTasks();
+        renderTasks();
+    }
+}
+
+function renderTasks() {
+    const pendingDiv = document.getElementById("pendingTasks");
+    const completedDiv = document.getElementById("completedTasks");
+
+    pendingDiv.innerHTML = "";
+    completedDiv.innerHTML = "";
+
+    tasks.forEach(task => {
+        const taskDiv = document.createElement("div");
+        taskDiv.className = "task";
+        if (task.completed) taskDiv.classList.add("completed");
+
+        taskDiv.innerHTML = `
+            <div class="task-left">
+                <input type="checkbox" ${task.completed ? "checked" : ""} 
+                    onclick="toggleComplete(${task.id})">
+                <div>
+                    <div>${task.text}</div>
+                    <div class="task-time">${task.time ? task.time : ""}</div>
+                </div>
+            </div>
+            <div class="task-buttons">
+                <button class="edit-btn" onclick="editTask(${task.id})">Edit</button>
+                <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+            </div>
+        `;
+
+        if (task.completed) {
+            completedDiv.appendChild(taskDiv);
+        } else {
+            pendingDiv.appendChild(taskDiv);
+        }
+    });
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>
